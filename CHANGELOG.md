@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- Migrated Homebrew Cask to dedicated [`PPACI/homebrew-tap`](https://github.com/PPACI/homebrew-tap) (`brew install --cask ppaci/tap/aidenbar`).
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

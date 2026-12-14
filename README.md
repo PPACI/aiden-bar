@@ -9,11 +9,16 @@ Native macOS menu bar app (SwiftUI, macOS 14+, native macOS 26+ Liquid Glass) to
 Prebuilt universal binary (`arm64` + `x86_64`, macOS 14+):
 
 ```bash
-brew tap PPACI/aiden-bar https://github.com/PPACI/aiden-bar
-brew install --cask PPACI/aiden-bar/aidenbar
+brew install --cask ppaci/tap/aidenbar
 ```
 
-On Homebrew 7+, trust the cask first when prompted: `brew trust --cask ppaci/aiden-bar/aidenbar`.
+On Homebrew 7+, tap & trust the cask first if prompted:
+
+```bash
+brew tap ppaci/tap
+brew trust --cask ppaci/tap/aidenbar
+brew install --cask ppaci/tap/aidenbar
+```
 
 Because AidenBar is ad-hoc signed (not Apple-notarized), if macOS Gatekeeper blocks the first launch, run:
 
