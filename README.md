@@ -4,6 +4,21 @@ Native macOS menu bar app (SwiftUI, macOS 14+, native macOS 26+ Liquid Glass) to
 
 ![AidenBar showcase — Infuser, Profils, and Direct tabs](docs/screenshots/showcase.png)
 
+## Install (Homebrew)
+
+Prebuilt universal binary (`arm64` + `x86_64`, macOS 14+):
+
+```bash
+brew tap PPACI/aiden-bar https://github.com/PPACI/aiden-bar
+brew install --cask PPACI/aiden-bar/aidenbar
+```
+
+Because AidenBar is ad-hoc signed (not Apple-notarized), if macOS Gatekeeper blocks the first launch, run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/AidenBar.app
+```
+
 ## Features
 - **Remote Instant Brew**: pick any brew profile, dial water volume (`150–1500 ml`) on the rainbow OLED wheel with live coffee weight, check hardware safety sensors (basket, lid, water tank), and start brewing remotely (`firmware >= 1.5.16`).
 - **Visual Profile Editor**: view, create, duplicate, edit, and delete custom brew profiles with a live step-down thermal curve and client-side validation matching Fellow's API rules.
@@ -11,7 +26,7 @@ Native macOS menu bar app (SwiftUI, macOS 14+, native macOS 26+ Liquid Glass) to
 - **Native macOS Menu Bar**: borderless Liquid Glass floating panel (`.glassEffect` on macOS 26+, `.ultraThinMaterial` fallback on macOS 14–15) plus right-click menu (`Actualiser`, `Déconnexion`, `Quitter`).
 - **Local-only Security**: talks directly from your Mac to Fellow's API with no intermediate server. Passwords are never persisted; session tokens live in the macOS Keychain.
 
-## Build, test & package (no Xcode required)
+## Build, test & package from source (no Xcode required)
 
 Only Apple Command Line Tools (`swift` 6+) are needed:
 
@@ -20,6 +35,12 @@ swift build
 swift run AidenCoreSelfTest
 ./scripts/bundle-app.sh
 open dist/AidenBar.app
+```
+
+Build a universal release archive (`arm64` + `x86_64`) with SHA-256:
+
+```bash
+./scripts/bundle-app.sh --universal --zip
 ```
 
 Regenerate Retina 2× showcase screenshots from the compiled SwiftUI views (demo data, zero network calls):
