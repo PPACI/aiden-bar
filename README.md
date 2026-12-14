@@ -1,12 +1,15 @@
 # AidenBar
 
-Native macOS menu bar app (SwiftUI, macOS 14+) to monitor and control a **Fellow Aiden** precision coffee maker directly via the Fellow Cloud API v2.
+Native macOS menu bar app (SwiftUI, macOS 14+, native macOS 26+ Liquid Glass) to monitor and control a **Fellow Aiden** precision coffee maker directly via the Fellow Cloud API v2.
+
+![AidenBar showcase — Infuser, Profils, and Direct tabs](docs/screenshots/showcase.png)
 
 ## Features
-- **Remote Brew**: pick any brew profile and water volume (`150–1500 ml`), check live hardware safety sensors (lid, basket, carafe, water), and trigger Instant Brew (`firmware >= 1.5.16`).
-- **Profile Manager**: view, create, edit, and delete custom brew profiles with client-side validation matching Fellow's API rules.
-- **Live Sensor Monitor**: polls every **2 seconds** strictly while the monitoring screen is open (in-memory rolling chart, no disk history, zero background traffic when closed).
-- **Local-only Security**: communicates directly from your Mac to Fellow's API with no intermediate server. Passwords are never persisted; session tokens are stored in the macOS Keychain.
+- **Remote Instant Brew**: pick any brew profile, dial water volume (`150–1500 ml`) on the rainbow OLED wheel with live coffee weight, check hardware safety sensors (basket, lid, water tank), and start brewing remotely (`firmware >= 1.5.16`).
+- **Visual Profile Editor**: view, create, duplicate, edit, and delete custom brew profiles with a live step-down thermal curve and client-side validation matching Fellow's API rules.
+- **Live Brew Telemetry**: Grafana-inspired temperature, phase, heater, and pump charts polled every **2 seconds** strictly while the `Direct` tab is open (in-memory rolling buffer, no disk history, zero background traffic when closed).
+- **Native macOS Menu Bar**: borderless Liquid Glass floating panel (`.glassEffect` on macOS 26+, `.ultraThinMaterial` fallback on macOS 14–15) plus right-click menu (`Actualiser`, `Déconnexion`, `Quitter`).
+- **Local-only Security**: talks directly from your Mac to Fellow's API with no intermediate server. Passwords are never persisted; session tokens live in the macOS Keychain.
 
 ## Build, test & package (no Xcode required)
 
@@ -17,6 +20,12 @@ swift build
 swift run AidenCoreSelfTest
 ./scripts/bundle-app.sh
 open dist/AidenBar.app
+```
+
+Regenerate Retina 2× showcase screenshots from the compiled SwiftUI views (demo data, zero network calls):
+
+```bash
+swift run AidenBar --render-showcase docs/screenshots
 ```
 
 ## Documentation

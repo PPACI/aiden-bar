@@ -4,6 +4,7 @@ import SwiftUI
 /// Minimalist Variation F Live Monitor (Grafana luminous charts, zero dev jargon).
 /// Polling runs strictly every 2 s while this tab is visible; in-memory rolling buffer only.
 struct LiveMonitorTabView: View {
+    @Environment(\.isShowcaseRender) private var isShowcaseRender
     @ObservedObject var app: AppState
 
     private var latest: TelemetrySample? {
@@ -86,8 +87,12 @@ struct LiveMonitorTabView: View {
                             .foregroundStyle(FellowTheme.ink)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3.5)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.8), lineWidth: 0.8))
+                            .background(
+                                isShowcaseRender ? AnyShapeStyle(Color.white.opacity(0.92)) : AnyShapeStyle(.ultraThinMaterial),
+                                in: Capsule()
+                            )
+                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.85), lineWidth: 0.8))
+                            .shadow(color: Color.black.opacity(0.08), radius: 4, y: 1)
                             .padding(4)
                     }
                 }

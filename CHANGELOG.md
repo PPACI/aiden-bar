@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Expanded `AidenCoreSelfTest` with realistic Fellow API v2 fixtures (all 4 profile archetypes) and `URLProtocol` HTTP client tests covering login, expired-Bearer `401` token refresh, and safety-checked `startBrew`.
 
 ### Added
+- Built-in headless Retina 2× showcase & 16:9 social-card renderer (`--render-showcase`, `--render-twitter`) rendering the compiled SwiftUI views with realistic anonymized demo data (`docs/screenshots/showcase.png` embedded in `README.md`).
 - Full **Variation F (Fellow Round Rainbow × macOS Liquid Glass × Grafana)** SwiftUI menu bar UI:
   - Interactive circular Fellow OLED dial with full-spectrum rainbow gradient ring (`150–1500 ml`), pill volume presets, live hardware safety chips, and remote Instant Brew start.
   - Inline brew profile viewer, creator, duplicator, and editor with real-time luminous rainbow step-down temperature curve and Fellow API validation.

@@ -86,6 +86,7 @@ struct BrewTabView: View {
 
 /// Interactive circular Fellow Aiden OLED dial with glowing full-spectrum rainbow ring.
 struct FellowCircularDial: View {
+    @Environment(\.isShowcaseRender) private var isShowcaseRender
     @Binding var waterMl: Int
     let profileTitle: String
     let ratioText: String
@@ -145,38 +146,27 @@ struct FellowCircularDial: View {
                 .shadow(color: Color.black.opacity(0.28), radius: 10, y: 4)
 
             VStack(spacing: 4) {
-                Menu {
-                    ForEach(profiles) { prof in
-                        if let pid = prof.id {
-                            Button {
-                                selectedProfileId = pid
-                            } label: {
-                                let mark = pid == selectedProfileId ? "✓ " : ""
-                                Text("\(mark)\(prof.title) (1:\(formatRatioNum(prof.ratio)))")
+                if isShowcaseRender {
+                    profilePillLabel
+                } else {
+                    Menu {
+                        ForEach(profiles) { prof in
+                            if let pid = prof.id {
+                                Button {
+                                    selectedProfileId = pid
+                                } label: {
+                                    let mark = pid == selectedProfileId ? "✓ " : ""
+                                    Text("\(mark)\(prof.title) (1:\(formatRatioNum(prof.ratio)))")
+                                }
                             }
                         }
+                    } label: {
+                        profilePillLabel
                     }
-                } label: {
-                    HStack(spacing: 3) {
-                        Text(profileTitle)
-                            .font(.system(size: 11.5, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Color.white.opacity(0.82))
-                            .lineLimit(1)
-                        Text("· \(ratioText)")
-                            .font(.system(size: 11.5, weight: .medium, design: .rounded))
-                            .foregroundStyle(Color.white.opacity(0.62))
-                            .layoutPriority(1)
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.system(size: 8.5, weight: .bold))
-                            .foregroundStyle(Color.white.opacity(0.55))
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Color.white.opacity(0.10), in: Capsule())
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .help("\(profileTitle) · \(ratioText)")
                 }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-                .help("\(profileTitle) · \(ratioText)")
 
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text("\(waterMl)")
@@ -223,6 +213,25 @@ struct FellowCircularDial: View {
                     waterMl = max(150, min(1500, snapped))
                 }
         )
+    }
+
+    private var profilePillLabel: some View {
+        HStack(spacing: 3) {
+            Text(profileTitle)
+                .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.82))
+                .lineLimit(1)
+            Text("· \(ratioText)")
+                .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.62))
+                .layoutPriority(1)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.system(size: 8.5, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.55))
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(Color.white.opacity(0.10), in: Capsule())
     }
 
     private func formatRatioNum(_ r: Double) -> String {

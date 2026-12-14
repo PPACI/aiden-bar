@@ -55,10 +55,12 @@ final class AppState: ObservableObject {
     private var liveTask: Task<Void, Never>?
     private let maxLiveSamples = 120
 
-    init(client: FellowAPIClient = FellowAPIClient()) {
+    init(client: FellowAPIClient = FellowAPIClient(), autoBootstrap: Bool = true) {
         self.client = client
-        Task { [weak self] in
-            await self?.bootstrap()
+        if autoBootstrap {
+            Task { [weak self] in
+                await self?.bootstrap()
+            }
         }
     }
 

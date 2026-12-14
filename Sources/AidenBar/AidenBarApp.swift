@@ -31,6 +31,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var localMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let args = CommandLine.arguments
+        if let idx = args.firstIndex(of: "--render-showcase"), idx + 1 < args.count {
+            ShowcaseRenderer.run(outputDirectory: args[idx + 1])
+            NSApp.terminate(nil)
+            return
+        }
+        if let idx = args.firstIndex(of: "--render-twitter"), idx + 1 < args.count {
+            ShowcaseRenderer.runTwitterPack(outputDirectory: args[idx + 1])
+            NSApp.terminate(nil)
+            return
+        }
+
         NSApp.setActivationPolicy(.accessory)
 
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

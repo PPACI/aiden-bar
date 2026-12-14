@@ -51,13 +51,58 @@ enum FellowTheme {
     static let dripViolet = Color(red: 0.55, green: 0.36, blue: 0.96)
 }
 
-extension View {
-    /// Outer floating panel Liquid Glass container (macOS 26+ native `.glassEffect`, `.ultraThinMaterial` fallback).
-    @ViewBuilder
-    func liquidGlassPanel(cornerRadius: CGFloat = 24) -> some View {
+private struct ShowcaseRenderKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var isShowcaseRender: Bool {
+        get { self[ShowcaseRenderKey.self] }
+        set { self[ShowcaseRenderKey.self] = newValue }
+    }
+}
+
+private struct LiquidGlassPanelModifier: ViewModifier {
+    @Environment(\.isShowcaseRender) private var isShowcaseRender
+    let cornerRadius: CGFloat
+
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        if #available(macOS 26.0, *) {
-            self
+        if isShowcaseRender {
+            content
+                .background(
+                    ZStack {
+                        shape.fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.64), Color.white.opacity(0.50)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        shape.fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.38), Color.clear],
+                                startPoint: .top,
+                                endPoint: .center
+                            )
+                        )
+                    }
+                )
+                .overlay(
+                    shape.strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.95), Color.white.opacity(0.42)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1.2
+                    )
+                )
+                .overlay(
+                    shape.strokeBorder(Color.black.opacity(0.07), lineWidth: 0.5)
+                )
+        } else if #available(macOS 26.0, *) {
+            content
                 .glassEffect(.regular.tint(Color.white.opacity(0.16)), in: shape)
                 .overlay(
                     shape.strokeBorder(
@@ -70,7 +115,7 @@ extension View {
                     )
                 )
         } else {
-            self
+            content
                 .background(.ultraThinMaterial, in: shape)
                 .background(Color.white.opacity(0.20), in: shape)
                 .overlay(
@@ -78,13 +123,36 @@ extension View {
                 )
         }
     }
+}
 
-    /// Inner card Liquid Glass using `.clear` on macOS 26+ so backdrop translucency shines through.
-    @ViewBuilder
-    func liquidGlassCard(cornerRadius: CGFloat = 20, tintWhite: Double = 0.14) -> some View {
+private struct LiquidGlassCardModifier: ViewModifier {
+    @Environment(\.isShowcaseRender) private var isShowcaseRender
+    let cornerRadius: CGFloat
+    let tintWhite: Double
+
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        if #available(macOS 26.0, *) {
-            self
+        if isShowcaseRender {
+            content
+                .background(
+                    shape.fill(Color.white.opacity(min(0.82, 0.50 + tintWhite)))
+                )
+                .overlay(
+                    shape.strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.95), Color.white.opacity(0.40)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1.0
+                    )
+                )
+                .overlay(
+                    shape.strokeBorder(Color.black.opacity(0.055), lineWidth: 0.5)
+                )
+                .shadow(color: Color.black.opacity(0.04), radius: 6, y: 2)
+        } else if #available(macOS 26.0, *) {
+            content
                 .glassEffect(.clear.tint(Color.white.opacity(tintWhite)), in: shape)
                 .overlay(
                     shape.strokeBorder(
@@ -97,7 +165,7 @@ extension View {
                     )
                 )
         } else {
-            self
+            content
                 .background(.ultraThinMaterial, in: shape)
                 .background(Color.white.opacity(tintWhite), in: shape)
                 .overlay(
@@ -105,12 +173,32 @@ extension View {
                 )
         }
     }
+}
 
-    @ViewBuilder
-    func liquidGlassPill(selectedRainbow: Bool = false) -> some View {
+private struct LiquidGlassPillModifier: ViewModifier {
+    @Environment(\.isShowcaseRender) private var isShowcaseRender
+    let selectedRainbow: Bool
+
+    func body(content: Content) -> some View {
         let shape = Capsule(style: .continuous)
-        if #available(macOS 26.0, *) {
-            self
+        if isShowcaseRender {
+            content
+                .background(
+                    shape.fill(Color.white.opacity(selectedRainbow ? 0.90 : 0.62))
+                )
+                .overlay(
+                    Group {
+                        if selectedRainbow {
+                            shape.strokeBorder(FellowTheme.rainbowLinear, lineWidth: 1.8)
+                        } else {
+                            shape.strokeBorder(Color.white.opacity(0.88), lineWidth: 1.0)
+                                .overlay(shape.strokeBorder(Color.black.opacity(0.065), lineWidth: 0.5))
+                        }
+                    }
+                )
+                .shadow(color: Color.black.opacity(selectedRainbow ? 0.06 : 0.03), radius: 3, y: 1)
+        } else if #available(macOS 26.0, *) {
+            content
                 .glassEffect(.clear.tint(Color.white.opacity(selectedRainbow ? 0.34 : 0.14)), in: shape)
                 .overlay(
                     Group {
@@ -122,7 +210,7 @@ extension View {
                     }
                 )
         } else {
-            self
+            content
                 .background(.ultraThinMaterial, in: shape)
                 .background(Color.white.opacity(selectedRainbow ? 0.42 : 0.18), in: shape)
                 .overlay(
@@ -135,6 +223,22 @@ extension View {
                     }
                 )
         }
+    }
+}
+
+extension View {
+    /// Outer floating panel Liquid Glass container (macOS 26+ native `.glassEffect`, `.ultraThinMaterial` fallback).
+    func liquidGlassPanel(cornerRadius: CGFloat = 24) -> some View {
+        modifier(LiquidGlassPanelModifier(cornerRadius: cornerRadius))
+    }
+
+    /// Inner card Liquid Glass using `.clear` on macOS 26+ so backdrop translucency shines through.
+    func liquidGlassCard(cornerRadius: CGFloat = 20, tintWhite: Double = 0.14) -> some View {
+        modifier(LiquidGlassCardModifier(cornerRadius: cornerRadius, tintWhite: tintWhite))
+    }
+
+    func liquidGlassPill(selectedRainbow: Bool = false) -> some View {
+        modifier(LiquidGlassPillModifier(selectedRainbow: selectedRainbow))
     }
 }
 

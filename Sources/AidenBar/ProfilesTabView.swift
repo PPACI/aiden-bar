@@ -2,6 +2,7 @@ import AidenCore
 import SwiftUI
 
 struct ProfilesTabView: View {
+    @Environment(\.isShowcaseRender) private var isShowcaseRender
     @ObservedObject var app: AppState
 
     var body: some View {
@@ -25,35 +26,43 @@ struct ProfilesTabView: View {
                 .buttonStyle(.plain)
             }
 
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 8) {
-                    if app.isCreatingNewProfile, app.editingProfile != nil {
-                        ProfileEditorCard(app: app, isReadOnly: false)
-                    }
-
-                    ForEach(app.profiles) { profile in
-                        let isExpanded = !app.isCreatingNewProfile && app.expandedProfileId == profile.id
-                        if isExpanded, app.editingProfile != nil {
-                            ProfileEditorCard(app: app, isReadOnly: !profile.isEditable)
-                        } else {
-                            ProfileRowCard(
-                                profile: profile,
-                                isSelectedForBrew: profile.id == app.selectedProfileId,
-                                onTap: { app.toggleExpand(profile) },
-                                onSelectForBrew: {
-                                    if let pid = profile.id {
-                                        app.selectedProfileId = pid
-                                        app.selectedTab = .brew
-                                    }
-                                }
-                            )
-                        }
-                    }
+            if isShowcaseRender {
+                profilesListContent
+            } else {
+                ScrollView(.vertical, showsIndicators: false) {
+                    profilesListContent
                 }
-                .padding(.vertical, 2)
+                .frame(maxHeight: 370)
             }
-            .frame(maxHeight: 370)
         }
+    }
+
+    private var profilesListContent: some View {
+        VStack(spacing: 8) {
+            if app.isCreatingNewProfile, app.editingProfile != nil {
+                ProfileEditorCard(app: app, isReadOnly: false)
+            }
+
+            ForEach(app.profiles) { profile in
+                let isExpanded = !app.isCreatingNewProfile && app.expandedProfileId == profile.id
+                if isExpanded, app.editingProfile != nil {
+                    ProfileEditorCard(app: app, isReadOnly: !profile.isEditable)
+                } else {
+                    ProfileRowCard(
+                        profile: profile,
+                        isSelectedForBrew: profile.id == app.selectedProfileId,
+                        onTap: { app.toggleExpand(profile) },
+                        onSelectForBrew: {
+                            if let pid = profile.id {
+                                app.selectedProfileId = pid
+                                app.selectedTab = .brew
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        .padding(.vertical, 2)
     }
 }
 
@@ -140,6 +149,7 @@ private struct ProfileRowCard: View {
 }
 
 private struct ProfileEditorCard: View {
+    @Environment(\.isShowcaseRender) private var isShowcaseRender
     @ObservedObject var app: AppState
     let isReadOnly: Bool
 
@@ -160,6 +170,18 @@ private struct ProfileEditorCard: View {
                         .foregroundStyle(FellowTheme.ink)
                         .lineLimit(1)
                         .help(draft.title)
+                } else if isShowcaseRender {
+                    Text(draft.title)
+                        .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                        .foregroundStyle(FellowTheme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(Color.black.opacity(0.08), lineWidth: 0.6)
+                        )
                 } else {
                     TextField("Nom du profil", text: binding(\.title))
                         .textFieldStyle(.plain)
