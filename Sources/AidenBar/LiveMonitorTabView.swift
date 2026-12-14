@@ -51,7 +51,7 @@ struct LiveMonitorTabView: View {
                         .foregroundStyle(FellowTheme.inkMuted)
                 }
                 .buttonStyle(.plain)
-                .help("Réinitialiser")
+                .help("Reset")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
@@ -67,7 +67,7 @@ struct LiveMonitorTabView: View {
 
             // Chart 1: Température & Phases (Grafana luminous rainbow curve)
             VStack(alignment: .leading, spacing: 7) {
-                Text("Température")
+                Text("Temperature")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .foregroundStyle(FellowTheme.ink)
 
@@ -103,13 +103,13 @@ struct LiveMonitorTabView: View {
             // Chart 2: Activité (Chauffe + Pompe Grafana luminous step-area)
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
-                    Text("Activité")
+                    Text("Activity")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(FellowTheme.ink)
                     Spacer()
                     HStack(spacing: 10) {
-                        legendDot(color: FellowTheme.heaterCoral, label: "Chauffe")
-                        legendDot(color: FellowTheme.pumpCyan, label: "Pompe")
+                        legendDot(color: FellowTheme.heaterCoral, label: "Heater")
+                        legendDot(color: FellowTheme.pumpCyan, label: "Pump")
                     }
                 }
 
@@ -159,7 +159,7 @@ struct LiveMonitorTabView: View {
             ("P1", { $0 == .pulse1 }, Color(red: 0.14, green: 0.74, blue: 0.44)),
             ("P2", { $0 == .pulse2 }, Color(red: 0.08, green: 0.72, blue: 0.70)),
             ("P3", { $0 == .pulse3 || $0 == .pulse4 || $0 == .pulse5 }, FellowTheme.pumpCyan),
-            ("Fin", { $0 == .dripFinish }, FellowTheme.dripViolet),
+            ("Drip", { $0 == .dripFinish }, FellowTheme.dripViolet),
         ]
         return HStack(spacing: 4) {
             ForEach(stages, id: \.label) { stage in
@@ -385,7 +385,7 @@ private func drawGrid(ctx: GraphicsContext, size: CGSize, rows: Int, cols: Int) 
 
 private func drawWaitingLabel(ctx: GraphicsContext, size: CGSize) {
     ctx.draw(
-        Text("En attente…")
+        Text("Waiting…")
             .font(.system(size: 10.5, weight: .medium, design: .rounded))
             .foregroundStyle(FellowTheme.inkMuted),
         at: CGPoint(x: size.width / 2, y: size.height / 2)

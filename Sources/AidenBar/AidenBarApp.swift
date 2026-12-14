@@ -165,7 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         let statusTitle: String
         if !appState.isAuthenticated {
-            statusTitle = "Non connecté"
+            statusTitle = "Signed out"
         } else if let dev = appState.device {
             let name = dev.displayName ?? "Aiden"
             statusTitle = "\(name) · \(dev.brewPhase.displayName)"
@@ -179,17 +179,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
 
         if appState.isAuthenticated {
-            let refreshItem = NSMenuItem(title: "Actualiser", action: #selector(menuRefresh), keyEquivalent: "r")
+            let refreshItem = NSMenuItem(title: "Refresh", action: #selector(menuRefresh), keyEquivalent: "r")
             refreshItem.target = self
             menu.addItem(refreshItem)
 
-            let signOutItem = NSMenuItem(title: "Déconnexion", action: #selector(menuSignOut), keyEquivalent: "")
+            let signOutItem = NSMenuItem(title: "Sign Out", action: #selector(menuSignOut), keyEquivalent: "")
             signOutItem.target = self
             menu.addItem(signOutItem)
             menu.addItem(.separator())
         }
 
-        let quitItem = NSMenuItem(title: "Quitter", action: #selector(menuQuit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quit", action: #selector(menuQuit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -265,7 +265,7 @@ struct PopoverRootView: View {
                                 .foregroundStyle(FellowTheme.inkMuted)
                         }
                         .buttonStyle(.plain)
-                        .help("Fermer")
+                        .help("Dismiss")
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
@@ -349,7 +349,7 @@ struct PopoverRootView: View {
                     .foregroundStyle(FellowTheme.inkSecondary)
             }
             .buttonStyle(.plain)
-            .help("Actualiser")
+            .help("Refresh")
         }
         .padding(.top, 2)
     }

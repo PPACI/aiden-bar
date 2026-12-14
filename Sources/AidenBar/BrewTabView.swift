@@ -69,13 +69,13 @@ struct BrewTabView: View {
             }
 
             RainbowGlassCTA(
-                title: app.isStartingBrew ? "" : "Lancer",
+                title: app.isStartingBrew ? "" : "Start",
                 isLoading: app.isStartingBrew,
                 isDisabled: !app.canStartBrew
             ) {
                 Task { await app.startBrew() }
             }
-            .help(app.safetyReasons.isEmpty ? "Lancer \(app.selectedWaterMl) ml" : app.safetyReasons.joined(separator: " · "))
+            .help(app.safetyReasons.isEmpty ? "Start \(app.selectedWaterMl) ml brew" : app.safetyReasons.joined(separator: " · "))
         }
     }
 
@@ -179,7 +179,7 @@ struct FellowCircularDial: View {
                 }
 
                 if let ratio = profiles.first(where: { $0.id == selectedProfileId })?.ratio, ratio > 0 {
-                    let grams = String(format: "%.1f", Double(waterMl) / ratio).replacingOccurrences(of: ".", with: ",")
+                    let grams = String(format: "%.1f", Double(waterMl) / ratio)
                     Text("\(grams) g")
                         .font(.system(size: 10.5, weight: .medium, design: .rounded))
                         .monospacedDigit()

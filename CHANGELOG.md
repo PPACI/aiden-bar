@@ -6,7 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-14
+
 ### Changed
+- Localized the entire UI, tooltips, right-click menu, error messages, and showcase screenshots to English (`Brew`, `Profiles`, `Live`).
 - Migrated Homebrew Cask to dedicated [`PPACI/homebrew-tap`](https://github.com/PPACI/homebrew-tap) (`brew install --cask ppaci/tap/aidenbar`).
 
 ## [0.1.0] - 2026-12-14

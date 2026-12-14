@@ -4,9 +4,9 @@ import Foundation
 import SwiftUI
 
 enum MainTab: String, CaseIterable, Identifiable {
-    case brew = "Infuser"
-    case profiles = "Profils"
-    case live = "Direct"
+    case brew = "Brew"
+    case profiles = "Profiles"
+    case live = "Live"
 
     var id: String { rawValue }
 }
@@ -78,7 +78,7 @@ final class AppState: ObservableObject {
     }
 
     var nonPillSafetyReasons: [String] {
-        let pillCovered: Set<String> = ["Couvercle ouvert", "Sans eau", "Sans panier", "Sans carafe"]
+        let pillCovered: Set<String> = ["Lid open", "No water", "No basket", "No carafe"]
         return safetyReasons.filter { !pillCovered.contains($0) }
     }
 
@@ -114,7 +114,7 @@ final class AppState: ObservableObject {
         let email = loginEmail.trimmingCharacters(in: .whitespacesAndNewlines)
         let password = loginPassword
         guard !email.isEmpty, !password.isEmpty else {
-            authError = "Identifiants requis."
+            authError = "Credentials required."
             return
         }
         isLoggingIn = true
@@ -200,7 +200,7 @@ final class AppState: ObservableObject {
 
     func startBrew() async {
         guard let profile = selectedProfile, let pid = profile.id else {
-            showBanner("Aucun profil sélectionné.", isError: true)
+            showBanner("No profile selected.", isError: true)
             return
         }
         isStartingBrew = true

@@ -11,17 +11,17 @@ public enum FellowAPIError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .notAuthenticated:
-            return "Session expirée."
+            return "Session expired."
         case .invalidCredentials:
-            return "Identifiants invalides."
+            return "Invalid credentials."
         case .noSupportedDevice:
-            return "Aucune Aiden trouvée."
+            return "No Aiden found."
         case let .httpError(code, _):
-            return "Erreur serveur (\(code))."
+            return "Server error (\(code))."
         case let .unsafeToStart(reasons):
             return reasons.joined(separator: " · ")
         case .invalidResponse:
-            return "Réponse invalide."
+            return "Invalid response."
         }
     }
 }

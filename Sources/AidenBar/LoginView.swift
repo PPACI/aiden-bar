@@ -32,14 +32,14 @@ struct LoginView: View {
                 .foregroundStyle(FellowTheme.ink)
 
             VStack(spacing: 10) {
-                TextField("Email Fellow", text: $app.loginEmail)
+                TextField("Fellow email", text: $app.loginEmail)
                     .textFieldStyle(.plain)
                     .font(.system(size: 13, design: .rounded))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     .liquidGlassPill(selectedRainbow: false)
 
-                SecureField("Mot de passe", text: $app.loginPassword)
+                SecureField("Password", text: $app.loginPassword)
                     .textFieldStyle(.plain)
                     .font(.system(size: 13, design: .rounded))
                     .padding(.horizontal, 14)
@@ -60,7 +60,7 @@ struct LoginView: View {
             }
 
             RainbowGlassCTA(
-                title: app.isLoggingIn ? "" : "Se connecter",
+                title: app.isLoggingIn ? "" : "Sign In",
                 isLoading: app.isLoggingIn,
                 isDisabled: app.loginEmail.isEmpty || app.loginPassword.isEmpty
             ) {

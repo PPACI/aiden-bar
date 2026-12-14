@@ -15,7 +15,7 @@ struct ProfilesTabView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
                             .font(.system(size: 10, weight: .bold))
-                        Text("Nouveau")
+                        Text("New")
                             .font(.system(size: 11.5, weight: .semibold, design: .rounded))
                     }
                     .foregroundStyle(FellowTheme.ink)
@@ -99,7 +99,7 @@ private struct ProfileRowCard: View {
                     .foregroundStyle(isSelectedForBrew ? FellowTheme.basketGreen : FellowTheme.inkSecondary)
             }
             .buttonStyle(.plain)
-            .help(isSelectedForBrew ? "Sélectionné" : "Sélectionner")
+            .help(isSelectedForBrew ? "Selected" : "Select")
 
             Image(systemName: "chevron.right")
                 .font(.system(size: 10.5, weight: .semibold))
@@ -183,7 +183,7 @@ private struct ProfileEditorCard: View {
                                 .strokeBorder(Color.black.opacity(0.08), lineWidth: 0.6)
                         )
                 } else {
-                    TextField("Nom du profil", text: binding(\.title))
+                    TextField("Profile name", text: binding(\.title))
                         .textFieldStyle(.plain)
                         .font(.system(size: 13.5, weight: .bold, design: .rounded))
                         .foregroundStyle(FellowTheme.ink)
@@ -202,7 +202,7 @@ private struct ProfileEditorCard: View {
                         .foregroundStyle(FellowTheme.inkMuted)
                 }
                 .buttonStyle(.plain)
-                .help("Fermer")
+                .help("Close")
             }
 
             HStack(spacing: 7) {
@@ -231,7 +231,7 @@ private struct ProfileEditorCard: View {
                     onInc: { update { $0.bloomTemperature = min(99.0, $0.bloomTemperature + 0.5) } }
                 )
                 pillStepper(
-                    label: "Intervalle",
+                    label: "Interval",
                     value: "\(draft.ssPulsesInterval)s",
                     disabled: isReadOnly,
                     onDec: { update { $0.ssPulsesInterval = max(5, $0.ssPulsesInterval - 5) } },
@@ -281,7 +281,7 @@ private struct ProfileEditorCard: View {
                                         .foregroundStyle(FellowTheme.inkSecondary)
                                 }
                                 .buttonStyle(.plain)
-                                .help("Retirer un pulse")
+                                .help("Remove pulse")
 
                                 Button {
                                     update { p in
@@ -295,7 +295,7 @@ private struct ProfileEditorCard: View {
                                         .foregroundStyle(FellowTheme.ink)
                                 }
                                 .buttonStyle(.plain)
-                                .help("Ajouter un pulse")
+                                .help("Add pulse")
                             }
                         }
                     }
@@ -342,7 +342,7 @@ private struct ProfileEditorCard: View {
                 Button {
                     app.beginCreateProfile(basedOn: draft)
                 } label: {
-                    Text("Dupliquer")
+                    Text("Duplicate")
                         .font(.system(size: 12.5, weight: .semibold, design: .rounded))
                         .foregroundStyle(FellowTheme.ink)
                         .frame(maxWidth: .infinity)
@@ -363,11 +363,11 @@ private struct ProfileEditorCard: View {
                                 .liquidGlassPill(selectedRainbow: false)
                         }
                         .buttonStyle(.plain)
-                        .help("Supprimer")
+                        .help("Delete")
                     }
 
                     RainbowGlassCTA(
-                        title: app.isSavingProfile ? "" : "Enregistrer",
+                        title: app.isSavingProfile ? "" : "Save",
                         isLoading: app.isSavingProfile,
                         isDisabled: false
                     ) {

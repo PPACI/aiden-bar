@@ -32,7 +32,7 @@ struct SensorIconRow: View {
             sensorItem(
                 accent: lidClosed ? FellowTheme.basketGreen : FellowTheme.heaterCoral,
                 isAlert: !lidClosed,
-                tooltip: lidClosed ? "Couvercle fermé" : "Couvercle ouvert"
+                tooltip: lidClosed ? "Lid closed" : "Lid open"
             ) {
                 LidVectorIcon(isClosed: lidClosed, color: lidClosed ? FellowTheme.basketGreen : FellowTheme.heaterCoral)
             }
@@ -42,7 +42,7 @@ struct SensorIconRow: View {
             sensorItem(
                 accent: missingWater ? FellowTheme.heaterCoral : FellowTheme.pumpCyan,
                 isAlert: missingWater,
-                tooltip: missingWater ? "Réservoir d'eau vide" : "Eau OK"
+                tooltip: missingWater ? "Water tank empty" : "Water OK"
             ) {
                 WaterVectorIcon(isMissing: missingWater, color: missingWater ? FellowTheme.heaterCoral : FellowTheme.pumpCyan)
             }
@@ -88,9 +88,9 @@ struct SensorIconRow: View {
 
     private var basketTooltip: String {
         switch basket {
-        case .singleServe: return "Panier Single Serve (vert)"
-        case .batch: return carafePresent ? "Panier Batch (bleu) · carafe en place" : "Panier Batch (bleu) · carafe absente"
-        case .none: return "Aucun panier inséré"
+        case .singleServe: return "Single-serve basket (green)"
+        case .batch: return carafePresent ? "Batch basket (blue) · carafe ready" : "Batch basket (blue) · carafe missing"
+        case .none: return "No basket inserted"
         }
     }
 

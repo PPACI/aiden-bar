@@ -20,7 +20,7 @@ public enum BrewPhase: String, Codable, Sendable, Equatable {
 
     public var displayName: String {
         switch self {
-        case .idle: return "Veille"
+        case .idle: return "Idle"
         case .bloom: return "Bloom"
         case .pulse1: return "Pulse 1"
         case .pulse2: return "Pulse 2"
@@ -32,9 +32,9 @@ public enum BrewPhase: String, Codable, Sendable, Equatable {
         case .pulse8: return "Pulse 8"
         case .pulse9: return "Pulse 9"
         case .pulse10: return "Pulse 10"
-        case .dripFinish: return "Égouttage"
-        case .paused: return "Pause"
-        case .brewing: return "Infusion"
+        case .dripFinish: return "Drip"
+        case .paused: return "Paused"
+        case .brewing: return "Brewing"
         case .unknown: return "—"
         }
     }
@@ -376,11 +376,11 @@ public enum ValidationError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalidTitle:
-            return "Nom invalide (sans accents, 50 car. max)."
+            return "Invalid name (ASCII only, max 50 chars)."
         case .outOfRange:
-            return "Valeur hors limites."
+            return "Value out of range."
         case .pulseCountMismatch:
-            return "Nombre de températures incohérent."
+            return "Pulse temperature count mismatch."
         }
     }
 }
@@ -448,29 +448,29 @@ public enum StartSafetyChecker {
             reasons.append("Firmware < 1.5.16")
         }
         if device.isConnected != true {
-            reasons.append("Hors ligne")
+            reasons.append("Offline")
         }
         if device.isActivelyBrewing {
-            reasons.append("Infusion en cours")
+            reasons.append("Brewing")
         }
         if !device.authoritativeLidClosed {
-            reasons.append("Couvercle ouvert")
+            reasons.append("Lid open")
         }
         if device.authoritativeMissingWater {
-            reasons.append("Sans eau")
+            reasons.append("No water")
         }
         if device.cleaning == true || device.rinsing == true {
-            reasons.append("Nettoyage en cours")
+            reasons.append("Cleaning")
         }
         switch device.basketKind {
         case .singleServe:
             break
         case .batch:
             if (device.state?.carafePresent ?? device.carafePresent) != true {
-                reasons.append("Sans carafe")
+                reasons.append("No carafe")
             }
         case .none:
-            reasons.append("Sans panier")
+            reasons.append("No basket")
         }
         return reasons
     }
