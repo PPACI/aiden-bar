@@ -13,6 +13,8 @@ brew tap PPACI/aiden-bar https://github.com/PPACI/aiden-bar
 brew install --cask PPACI/aiden-bar/aidenbar
 ```
 
+On Homebrew 7+, trust the cask first when prompted: `brew trust --cask ppaci/aiden-bar/aidenbar`.
+
 Because AidenBar is ad-hoc signed (not Apple-notarized), if macOS Gatekeeper blocks the first launch, run:
 
 ```bash
