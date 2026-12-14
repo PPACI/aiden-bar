@@ -6,7 +6,7 @@ import SwiftUI
 enum MainTab: String, CaseIterable, Identifiable {
     case brew = "Infuser"
     case profiles = "Profils"
-    case live = "Live"
+    case live = "Direct"
 
     var id: String { rawValue }
 }
@@ -71,12 +71,17 @@ final class AppState: ObservableObject {
     }
 
     var safetyReasons: [String] {
-        guard let device else { return ["Chargement de l'état..."] }
+        guard let device else { return [] }
         return StartSafetyChecker.blockingReasons(for: device)
     }
 
+    var nonPillSafetyReasons: [String] {
+        let pillCovered: Set<String> = ["Couvercle ouvert", "Sans eau", "Sans panier", "Sans carafe"]
+        return safetyReasons.filter { !pillCovered.contains($0) }
+    }
+
     var canStartBrew: Bool {
-        safetyReasons.isEmpty && !isStartingBrew
+        device != nil && safetyReasons.isEmpty && !isStartingBrew
     }
 
     var menuBarIconName: String {
@@ -107,7 +112,7 @@ final class AppState: ObservableObject {
         let email = loginEmail.trimmingCharacters(in: .whitespacesAndNewlines)
         let password = loginPassword
         guard !email.isEmpty, !password.isEmpty else {
-            authError = "Saisis ton email et ton mot de passe Fellow."
+            authError = "Identifiants requis."
             return
         }
         isLoggingIn = true
@@ -200,8 +205,8 @@ final class AppState: ObservableObject {
         bannerMessage = nil
         defer { isStartingBrew = false }
         do {
-            let res = try await client.startBrew(profileId: pid, waterMl: selectedWaterMl)
-            showBanner("Infusion lancée : \(res.title ?? profile.title) · \(res.amountOfWater ?? selectedWaterMl) ml", isError: false)
+            _ = try await client.startBrew(profileId: pid, waterMl: selectedWaterMl)
+            bannerMessage = nil
             selectedTab = .live
         } catch {
             showBanner(error.localizedDescription, isError: true)
@@ -228,7 +233,7 @@ final class AppState: ObservableObject {
         expandedProfileId = "__new__"
         if let t = template {
             var copy = t
-            copy.title = sanitizeTitle("\(t.title) Custom")
+            copy.title = sanitizeTitle("\(t.title) 2")
             editingProfile = CoffeeProfile(
                 id: nil,
                 profileType: copy.profileType,
@@ -249,7 +254,7 @@ final class AppState: ObservableObject {
                 batchPulseTemperatures: copy.batchPulseTemperatures
             )
         } else {
-            editingProfile = CoffeeProfile(title: "V60 Custom", ratio: 18.0)
+            editingProfile = CoffeeProfile(title: "", ratio: 18.0)
         }
     }
 
@@ -278,11 +283,10 @@ final class AppState: ObservableObject {
                 if let newId = created.id {
                     selectedProfileId = newId
                 }
-                showBanner("Profil créé : \(created.title)", isError: false)
             } else if let pid = draft.id {
                 try await client.updateProfile(id: pid, profile: draft)
-                showBanner("Profil mis à jour : \(draft.title)", isError: false)
             }
+            bannerMessage = nil
             isCreatingNewProfile = false
             expandedProfileId = nil
             editingProfile = nil
@@ -302,7 +306,7 @@ final class AppState: ObservableObject {
                 expandedProfileId = nil
                 editingProfile = nil
             }
-            showBanner("Profil supprimé : \(profile.title)", isError: false)
+            bannerMessage = nil
             await refreshAll()
         } catch {
             editorError = error.localizedDescription

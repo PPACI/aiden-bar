@@ -9,18 +9,17 @@ struct BrewTabView: View {
         ("300", 300),
         ("350", 350),
         ("600", 600),
-        ("1L", 1000),
+        ("1 L", 1000),
     ]
 
     var body: some View {
         VStack(spacing: 14) {
-            // Circular Fellow OLED Dial with interactive rainbow ring
             FellowCircularDial(
                 waterMl: Binding(
                     get: { app.selectedWaterMl },
                     set: { app.selectedWaterMl = $0 }
                 ),
-                profileTitle: app.selectedProfile?.title ?? "V60",
+                profileTitle: app.selectedProfile?.title ?? "—",
                 ratioText: formatRatio(app.selectedProfile?.ratio ?? 18.0),
                 profiles: app.profiles,
                 selectedProfileId: Binding(
@@ -30,7 +29,7 @@ struct BrewTabView: View {
             )
             .padding(.top, 2)
 
-            // 5 rounded pill volume quick buttons (exact Variation F look)
+            // 5 rounded pill volume presets
             HStack(spacing: 7) {
                 ForEach(presets, id: \.ml) { item in
                     let isSelected = app.selectedWaterMl == item.ml
@@ -40,6 +39,8 @@ struct BrewTabView: View {
                         Text(item.label)
                             .font(.system(size: 12, weight: isSelected ? .bold : .medium, design: .rounded))
                             .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(isSelected ? FellowTheme.ink : FellowTheme.inkSecondary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 32)
@@ -49,74 +50,33 @@ struct BrewTabView: View {
                 }
             }
 
-            // Compact rounded glass safety sensor pills
-            HStack(spacing: 6) {
-                safetyChip(
-                    dotColor: basketDotColor,
-                    text: basketShortLabel
-                )
-                safetyChip(
-                    dotColor: (app.device?.authoritativeLidClosed == true) ? FellowTheme.basketGreen : FellowTheme.heaterCoral,
-                    text: (app.device?.authoritativeLidClosed == true) ? "Fermé" : "Ouvert"
-                )
-                safetyChip(
-                    dotColor: (app.device?.authoritativeMissingWater == true) ? FellowTheme.heaterCoral : FellowTheme.pumpCyan,
-                    text: (app.device?.authoritativeMissingWater == true) ? "Eau vide" : "Eau OK"
-                )
-            }
+            // Unified 3-pill vector sensor icon bar (tooltips on hover)
+            SensorIconRow(
+                basket: app.device?.basketKind ?? .none,
+                carafePresent: app.device?.carafePresent == true,
+                lidClosed: app.device?.authoritativeLidClosed == true,
+                missingWater: app.device?.authoritativeMissingWater == true
+            )
 
-            if !app.safetyReasons.isEmpty && app.device != nil {
-                Text(app.safetyReasons.joined(separator: " · "))
+            if !app.nonPillSafetyReasons.isEmpty {
+                let text = app.nonPillSafetyReasons.joined(separator: " · ")
+                Text(text)
                     .font(.system(size: 10.5, weight: .medium, design: .rounded))
                     .foregroundStyle(FellowTheme.heaterCoral)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(text)
             }
 
-            // Primary glossy dark pill CTA with subtle rainbow halo
             RainbowGlassCTA(
-                title: app.isStartingBrew
-                    ? "Démarrage..."
-                    : "Lancer \(app.selectedWaterMl) ml",
+                title: app.isStartingBrew ? "" : "Lancer",
                 isLoading: app.isStartingBrew,
                 isDisabled: !app.canStartBrew
             ) {
                 Task { await app.startBrew() }
             }
+            .help(app.safetyReasons.isEmpty ? "Lancer \(app.selectedWaterMl) ml" : app.safetyReasons.joined(separator: " · "))
         }
-    }
-
-    private var basketShortLabel: String {
-        switch app.device?.basketKind ?? .none {
-        case .singleServe: return "Panier vert"
-        case .batch: return (app.device?.carafePresent == true) ? "Panier bleu" : "Carafe ?"
-        case .none: return "Sans panier"
-        }
-    }
-
-    private var basketDotColor: Color {
-        switch app.device?.basketKind ?? .none {
-        case .singleServe: return FellowTheme.basketGreen
-        case .batch: return (app.device?.carafePresent == true) ? FellowTheme.basketBlue : FellowTheme.bloomAmber
-        case .none: return FellowTheme.heaterCoral
-        }
-    }
-
-    private func safetyChip(dotColor: Color, text: String) -> some View {
-        HStack(spacing: 5) {
-            Circle()
-                .fill(dotColor)
-                .frame(width: 6.5, height: 6.5)
-                .shadow(color: dotColor.opacity(0.6), radius: 3)
-            Text(text)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundStyle(FellowTheme.ink)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity)
-        .liquidGlassPill(selectedRainbow: false)
     }
 
     private func formatRatio(_ r: Double) -> String {
@@ -142,25 +102,21 @@ struct FellowCircularDial: View {
     }
 
     private var thumbAngle: Angle {
-        // Start from -90 deg (top) clockwise
         .degrees(-90 + progress * 360)
     }
 
     var body: some View {
         ZStack {
-            // Soft outer rainbow glow behind the ring
             Circle()
                 .stroke(FellowTheme.rainbowAngular, lineWidth: ringWidth + 4)
                 .frame(width: dialSize, height: dialSize)
                 .blur(radius: 10)
                 .opacity(0.45)
 
-            // Crisp full-spectrum rainbow ring
             Circle()
                 .stroke(FellowTheme.rainbowAngular, lineWidth: ringWidth)
                 .frame(width: dialSize, height: dialSize)
 
-            // Glossy obsidian OLED center disc
             Circle()
                 .fill(
                     RadialGradient(
@@ -188,7 +144,6 @@ struct FellowCircularDial: View {
                 )
                 .shadow(color: Color.black.opacity(0.28), radius: 10, y: 4)
 
-            // Center OLED content: Profile menu + large bold volume
             VStack(spacing: 4) {
                 Menu {
                     ForEach(profiles) { prof in
@@ -203,10 +158,14 @@ struct FellowCircularDial: View {
                     }
                 } label: {
                     HStack(spacing: 3) {
-                        Text("\(profileTitle) · \(ratioText)")
+                        Text(profileTitle)
                             .font(.system(size: 11.5, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Color.white.opacity(0.78))
+                            .foregroundStyle(Color.white.opacity(0.82))
                             .lineLimit(1)
+                        Text("· \(ratioText)")
+                            .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                            .foregroundStyle(Color.white.opacity(0.62))
+                            .layoutPriority(1)
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.system(size: 8.5, weight: .bold))
                             .foregroundStyle(Color.white.opacity(0.55))
@@ -217,6 +176,7 @@ struct FellowCircularDial: View {
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
+                .help("\(profileTitle) · \(ratioText)")
 
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text("\(waterMl)")
@@ -228,18 +188,16 @@ struct FellowCircularDial: View {
                         .foregroundStyle(Color.white.opacity(0.82))
                 }
 
-                // Estimated coffee dose helper based on profile ratio
                 if let ratio = profiles.first(where: { $0.id == selectedProfileId })?.ratio, ratio > 0 {
-                    let grams = Double(waterMl) / ratio
-                    Text(String(format: "~%.1f g café", grams))
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                    let grams = String(format: "%.1f", Double(waterMl) / ratio).replacingOccurrences(of: ".", with: ",")
+                    Text("\(grams) g")
+                        .font(.system(size: 10.5, weight: .medium, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(Color.white.opacity(0.52))
                 }
             }
             .frame(maxWidth: dialSize - ringWidth - 26)
 
-            // Interactive luminous white thumb dot on the rainbow ring
             Circle()
                 .fill(Color.white)
                 .frame(width: 15, height: 15)
@@ -257,7 +215,6 @@ struct FellowCircularDial: View {
                     let center = CGPoint(x: (dialSize + 22) / 2, y: (dialSize + 22) / 2)
                     let dx = value.location.x - center.x
                     let dy = value.location.y - center.y
-                    // Only adjust when dragging near the ring (outside center menu button)
                     guard hypot(dx, dy) > 48 else { return }
                     var angle = atan2(dy, dx) * 180 / .pi + 90
                     if angle < 0 { angle += 360 }

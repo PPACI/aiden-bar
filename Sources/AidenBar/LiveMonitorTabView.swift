@@ -1,8 +1,8 @@
 import AidenCore
 import SwiftUI
 
-/// Variation F Live 2-Second Grafana-Grade Luminous Monitor.
-/// Polling runs ONLY while this view is visible; rolling in-memory buffer only (no disk history).
+/// Minimalist Variation F Live Monitor (Grafana luminous charts, zero dev jargon).
+/// Polling runs strictly every 2 s while this tab is visible; in-memory rolling buffer only.
 struct LiveMonitorTabView: View {
     @ObservedObject var app: AppState
 
@@ -10,40 +10,35 @@ struct LiveMonitorTabView: View {
         app.liveSamples.last
     }
 
-    private var inspected: TelemetrySample? {
-        if let idx = app.hoveredSampleIndex, idx >= 0, idx < app.liveSamples.count {
-            return app.liveSamples[idx]
+    private var hoveredSample: TelemetrySample? {
+        guard let idx = app.hoveredSampleIndex, idx >= 0, idx < app.liveSamples.count else {
+            return nil
         }
-        return latest
+        return app.liveSamples[idx]
     }
 
     var body: some View {
         VStack(spacing: 10) {
-            // Top rounded glass live bar
+            // Top rounded glass live header
             HStack(spacing: 8) {
                 Circle()
                     .fill(app.isLivePolling ? FellowTheme.basketGreen : FellowTheme.inkMuted)
                     .frame(width: 8, height: 8)
                     .shadow(color: FellowTheme.basketGreen.opacity(0.75), radius: 4)
 
-                Text("LIVE 2s")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundStyle(FellowTheme.basketGreen)
-
-                Text("· \(currentPhaseHeadline)")
-                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                Text(currentPhaseHeadline)
+                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
                     .foregroundStyle(FellowTheme.ink)
                     .lineLimit(1)
 
                 Spacer()
 
-                // Mini circular Fellow rainbow status ring
                 Circle()
                     .stroke(FellowTheme.rainbowAngular, lineWidth: 2.5)
                     .frame(width: 15, height: 15)
 
                 Text(formatElapsed(app.liveElapsedSeconds))
-                    .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(FellowTheme.ink)
 
@@ -55,33 +50,26 @@ struct LiveMonitorTabView: View {
                         .foregroundStyle(FellowTheme.inkMuted)
                 }
                 .buttonStyle(.plain)
-                .help("Effacer le buffer mémoire")
+                .help("Réinitialiser")
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .liquidGlassCard(cornerRadius: 16, tintWhite: 0.65)
+            .padding(.vertical, 9)
+            .liquidGlassCard(cornerRadius: 16, tintWhite: 0.18)
 
             if let err = app.liveError {
                 Text(err)
                     .font(.system(size: 10.5, weight: .medium, design: .rounded))
                     .foregroundStyle(FellowTheme.heaterCoral)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(err)
             }
 
-            // Chart 1: Thermal & Phase Ribbon (Grafana luminous gradient + interactive hover tooltip)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text("Thermal & Phase Ribbon")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(FellowTheme.ink)
-                    Spacer()
-                    Text("\(app.liveSamples.count) pts · mémoire vive")
-                        .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(FellowTheme.inkMuted)
-                }
+            // Chart 1: Température & Phases (Grafana luminous rainbow curve)
+            VStack(alignment: .leading, spacing: 7) {
+                Text("Température")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(FellowTheme.ink)
 
-                // Rounded phase pill strip
                 phasePillRibbon
 
                 ZStack(alignment: .bottomTrailing) {
@@ -89,9 +77,9 @@ struct LiveMonitorTabView: View {
                         samples: app.liveSamples,
                         hoveredIndex: $app.hoveredSampleIndex
                     )
-                    .frame(height: 82)
+                    .frame(height: 94)
 
-                    if let pt = inspected {
+                    if let pt = hoveredSample {
                         Text(tooltipText(for: pt))
                             .font(.system(size: 9.5, weight: .semibold, design: .rounded))
                             .monospacedDigit()
@@ -104,19 +92,19 @@ struct LiveMonitorTabView: View {
                     }
                 }
             }
-            .padding(11)
-            .liquidGlassCard(cornerRadius: 18, tintWhite: 0.68)
+            .padding(12)
+            .liquidGlassCard(cornerRadius: 18, tintWhite: 0.20)
 
-            // Chart 2: Actuators — Luminous Grafana Step-Area (heaterOn + pumpOn)
-            VStack(alignment: .leading, spacing: 6) {
+            // Chart 2: Activité (Chauffe + Pompe Grafana luminous step-area)
+            VStack(alignment: .leading, spacing: 7) {
                 HStack {
-                    Text("Actuators · Chauffe & Pompe")
+                    Text("Activité")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(FellowTheme.ink)
                     Spacer()
-                    HStack(spacing: 8) {
-                        legendDot(color: FellowTheme.heaterCoral, label: "heaterOn")
-                        legendDot(color: FellowTheme.pumpCyan, label: "pumpOn")
+                    HStack(spacing: 10) {
+                        legendDot(color: FellowTheme.heaterCoral, label: "Chauffe")
+                        legendDot(color: FellowTheme.pumpCyan, label: "Pompe")
                     }
                 }
 
@@ -124,75 +112,55 @@ struct LiveMonitorTabView: View {
                     samples: app.liveSamples,
                     hoveredIndex: $app.hoveredSampleIndex
                 )
-                .frame(height: 76)
+                .frame(height: 86)
             }
-            .padding(11)
-            .liquidGlassCard(cornerRadius: 18, tintWhite: 0.68)
+            .padding(12)
+            .liquidGlassCard(cornerRadius: 18, tintWhite: 0.20)
 
-            // Chart 3: Shadow Sparkline + bottom rounded sensor pills
-            VStack(alignment: .leading, spacing: 7) {
-                HStack {
-                    Text("Shadow Sparkline")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(FellowTheme.ink)
-                    Spacer()
-                    Text(shadowRangeLabel)
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(FellowTheme.shadowIndigo)
-                }
-
-                ShadowSparklineChart(
-                    samples: app.liveSamples,
-                    hoveredIndex: $app.hoveredSampleIndex
-                )
-                .frame(height: 44)
-
-                HStack(spacing: 6) {
-                    sensorPill(
-                        label: "Couvercle",
-                        value: (latest?.lidClosed ?? app.device?.authoritativeLidClosed ?? false) ? "Fermé" : "Ouvert",
-                        ok: (latest?.lidClosed ?? app.device?.authoritativeLidClosed ?? false)
-                    )
-                    sensorPill(
-                        label: "Panier",
-                        value: basketWord(latest?.basket ?? app.device?.basketKind ?? .none),
-                        ok: (latest?.basket ?? app.device?.basketKind ?? .none) != .none
-                    )
-                    sensorPill(
-                        label: "Eau",
-                        value: (latest?.missingWater ?? app.device?.authoritativeMissingWater ?? false) ? "Vide" : "OK",
-                        ok: !(latest?.missingWater ?? app.device?.authoritativeMissingWater ?? false)
-                    )
-                }
-            }
-            .padding(11)
-            .liquidGlassCard(cornerRadius: 18, tintWhite: 0.68)
+            // Bottom unified 3-pill vector sensor icon bar
+            SensorIconRow(
+                basket: currentBasket,
+                carafePresent: latest?.carafePresent ?? app.device?.carafePresent ?? false,
+                lidClosed: lidClosed,
+                missingWater: missingWater
+            )
         }
+    }
+
+    private var lidClosed: Bool {
+        latest?.lidClosed ?? app.device?.authoritativeLidClosed ?? false
+    }
+
+    private var missingWater: Bool {
+        latest?.missingWater ?? app.device?.authoritativeMissingWater ?? false
+    }
+
+    private var currentBasket: BasketKind {
+        latest?.basket ?? app.device?.basketKind ?? .none
     }
 
     private var currentPhaseHeadline: String {
         let phase = latest?.phase ?? app.device?.brewPhase ?? .idle
         if let temp = latest?.targetTemperatureC {
-            return "\(phase.displayName) · \(Int(temp.rounded()))°C"
+            return "\(phase.displayName) · \(Int(temp.rounded()))°"
         }
         return phase.displayName
     }
 
     private var phasePillRibbon: some View {
-        let activePhase = inspected?.phase ?? .idle
+        let activePhase = (hoveredSample ?? latest)?.phase ?? .idle
         let stages: [(label: String, matches: (BrewPhase) -> Bool, color: Color)] = [
             ("Bloom", { $0 == .bloom }, FellowTheme.bloomAmber),
-            ("Pulse 1", { $0 == .pulse1 }, Color(red: 0.14, green: 0.74, blue: 0.44)),
-            ("Pulse 2", { $0 == .pulse2 }, Color(red: 0.08, green: 0.72, blue: 0.70)),
-            ("Pulse 3", { $0 == .pulse3 || $0 == .pulse4 || $0 == .pulse5 }, FellowTheme.pumpCyan),
-            ("Drip", { $0 == .dripFinish }, FellowTheme.dripViolet),
+            ("P1", { $0 == .pulse1 }, Color(red: 0.14, green: 0.74, blue: 0.44)),
+            ("P2", { $0 == .pulse2 }, Color(red: 0.08, green: 0.72, blue: 0.70)),
+            ("P3", { $0 == .pulse3 || $0 == .pulse4 || $0 == .pulse5 }, FellowTheme.pumpCyan),
+            ("Fin", { $0 == .dripFinish }, FellowTheme.dripViolet),
         ]
         return HStack(spacing: 4) {
             ForEach(stages, id: \.label) { stage in
                 let isCurrent = stage.matches(activePhase)
                 Text(stage.label)
-                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .font(.system(size: 9.5, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 3.5)
@@ -205,51 +173,20 @@ struct LiveMonitorTabView: View {
         }
     }
 
-    private var shadowRangeLabel: String {
-        let versions = app.liveSamples.compactMap(\.shadowVersion)
-        guard let first = versions.first, let last = versions.last else {
-            if let v = app.device?.version { return "v\(v)" }
-            return "—"
-        }
-        return first == last ? "v\(last)" : "v\(first) → v\(last)"
-    }
-
     private func tooltipText(for sample: TelemetrySample) -> String {
-        let dt = Int(sample.timestamp.timeIntervalSince(app.liveSamples.first?.timestamp ?? sample.timestamp))
-        let temp = sample.targetTemperatureC.map { "\(Int($0.rounded()))°C" } ?? "—"
-        let heat = sample.heaterOn ? "Chauffe ON" : "Chauffe off"
-        return "t+\(dt)s · \(sample.phase.displayName) · \(temp) · \(heat)"
+        let dt = max(0, Int(sample.timestamp.timeIntervalSince(app.liveSamples.first?.timestamp ?? sample.timestamp)))
+        if let temp = sample.targetTemperatureC {
+            return "\(formatElapsed(dt)) · \(sample.phase.displayName) · \(Int(temp.rounded()))°"
+        }
+        return "\(formatElapsed(dt)) · \(sample.phase.displayName)"
     }
 
     private func legendDot(color: Color, label: String) -> some View {
         HStack(spacing: 4) {
-            Circle().fill(color).frame(width: 6, height: 6)
+            Circle().fill(color).frame(width: 6.5, height: 6.5)
             Text(label)
-                .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
                 .foregroundStyle(FellowTheme.inkSecondary)
-        }
-    }
-
-    private func sensorPill(label: String, value: String, ok: Bool) -> some View {
-        HStack(spacing: 3) {
-            Text("\(label):")
-                .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                .foregroundStyle(FellowTheme.inkMuted)
-            Text(value)
-                .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                .foregroundStyle(ok ? FellowTheme.ink : FellowTheme.heaterCoral)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4.5)
-        .frame(maxWidth: .infinity)
-        .liquidGlassPill(selectedRainbow: false)
-    }
-
-    private func basketWord(_ kind: BasketKind) -> String {
-        switch kind {
-        case .singleServe: return "Vert"
-        case .batch: return "Bleu"
-        case .none: return "Aucun"
         }
     }
 
@@ -273,7 +210,6 @@ private struct ThermalGlowChart: View {
                     return
                 }
 
-                // Plot target temperature (84..99 °C), falling back to a calm baseline at 85 °C when idle
                 let minY: Double = 84.0
                 let maxY: Double = 99.0
                 let pts = samples.enumerated().map { idx, s -> CGPoint in
@@ -322,7 +258,13 @@ private struct ThermalGlowChart: View {
                 }
                 ctx.stroke(path, with: stroke, style: StrokeStyle(lineWidth: 2.3, lineCap: .round))
 
-                drawCrosshair(ctx: ctx, size: size, count: samples.count, hoveredIndex: hoveredIndex, highlightPoint: hoveredIndex.flatMap { $0 < pts.count ? pts[$0] : nil })
+                drawCrosshair(
+                    ctx: ctx,
+                    size: size,
+                    count: samples.count,
+                    hoveredIndex: hoveredIndex,
+                    highlightPoint: hoveredIndex.flatMap { $0 < pts.count ? pts[$0] : nil }
+                )
             }
             .contentShape(Rectangle())
             .onContinuousHover { phase in
@@ -340,14 +282,11 @@ private struct ActuatorsGrafanaChart: View {
         GeometryReader { geo in
             Canvas { ctx, size in
                 drawGrid(ctx: ctx, size: size, rows: 2, cols: 5)
-                guard samples.count >= 2 else {
-                    drawWaitingLabel(ctx: ctx, size: size)
-                    return
-                }
+                guard samples.count >= 2 else { return }
 
-                let topH = size.height * 0.46
-                let botTop = size.height * 0.54
-                let botH = size.height * 0.42
+                let topH = size.height * 0.45
+                let botTop = size.height * 0.55
+                let botH = size.height * 0.40
 
                 drawBinaryArea(
                     ctx: ctx,
@@ -419,69 +358,6 @@ private struct ActuatorsGrafanaChart: View {
     }
 }
 
-private struct ShadowSparklineChart: View {
-    let samples: [TelemetrySample]
-    @Binding var hoveredIndex: Int?
-
-    var body: some View {
-        GeometryReader { geo in
-            Canvas { ctx, size in
-                drawGrid(ctx: ctx, size: size, rows: 2, cols: 5)
-                let versions = samples.compactMap(\.shadowVersion)
-                guard samples.count >= 2, let minV = versions.min(), let maxV = versions.max() else {
-                    return
-                }
-                let span = Double(max(2, maxV - minV))
-                let pts = samples.enumerated().map { idx, s -> CGPoint in
-                    let x = size.width * CGFloat(idx) / CGFloat(samples.count - 1)
-                    let v = Double(s.shadowVersion ?? minV)
-                    let norm = (v - Double(minV)) / span
-                    let y = size.height - 5 - (size.height - 10) * CGFloat(norm)
-                    return CGPoint(x: x, y: y)
-                }
-
-                var step = Path()
-                var area = Path()
-                for (i, pt) in pts.enumerated() {
-                    if i == 0 {
-                        step.move(to: pt)
-                        area.move(to: CGPoint(x: pt.x, y: size.height))
-                        area.addLine(to: pt)
-                    } else {
-                        let prev = pts[i - 1]
-                        step.addLine(to: CGPoint(x: pt.x, y: prev.y))
-                        step.addLine(to: pt)
-                        area.addLine(to: CGPoint(x: pt.x, y: prev.y))
-                        area.addLine(to: pt)
-                    }
-                }
-                area.addLine(to: CGPoint(x: size.width, y: size.height))
-                area.closeSubpath()
-
-                ctx.fill(
-                    area,
-                    with: .linearGradient(
-                        Gradient(colors: [FellowTheme.shadowIndigo.opacity(0.32), FellowTheme.shadowIndigo.opacity(0.02)]),
-                        startPoint: .zero,
-                        endPoint: CGPoint(x: 0, y: size.height)
-                    )
-                )
-                ctx.drawLayer { glow in
-                    glow.addFilter(.blur(radius: 2.5))
-                    glow.stroke(step, with: .color(FellowTheme.shadowIndigo.opacity(0.55)), lineWidth: 3.2)
-                }
-                ctx.stroke(step, with: .color(FellowTheme.shadowIndigo), lineWidth: 1.9)
-
-                drawCrosshair(ctx: ctx, size: size, count: samples.count, hoveredIndex: hoveredIndex, highlightPoint: hoveredIndex.flatMap { $0 < pts.count ? pts[$0] : nil })
-            }
-            .contentShape(Rectangle())
-            .onContinuousHover { phase in
-                updateHover(phase: phase, width: geo.size.width, count: samples.count, hoveredIndex: $hoveredIndex)
-            }
-        }
-    }
-}
-
 // MARK: - Shared Canvas Helpers
 
 private func drawGrid(ctx: GraphicsContext, size: CGSize, rows: Int, cols: Int) {
@@ -504,8 +380,8 @@ private func drawGrid(ctx: GraphicsContext, size: CGSize, rows: Int, cols: Int) 
 
 private func drawWaitingLabel(ctx: GraphicsContext, size: CGSize) {
     ctx.draw(
-        Text("Collecte en cours (2 s)...")
-            .font(.system(size: 10, weight: .medium, design: .rounded))
+        Text("En attente…")
+            .font(.system(size: 10.5, weight: .medium, design: .rounded))
             .foregroundStyle(FellowTheme.inkMuted),
         at: CGPoint(x: size.width / 2, y: size.height / 2)
     )

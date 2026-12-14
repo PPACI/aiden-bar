@@ -11,17 +11,17 @@ public enum FellowAPIError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .notAuthenticated:
-            return "Not signed in to Fellow."
+            return "Session expirée."
         case .invalidCredentials:
-            return "Invalid Fellow email or password."
+            return "Identifiants invalides."
         case .noSupportedDevice:
-            return "No Fellow Aiden brewer found on this account."
-        case let .httpError(code, msg):
-            return "Fellow API error (HTTP \(code)): \(msg)"
+            return "Aucune Aiden trouvée."
+        case let .httpError(code, _):
+            return "Erreur serveur (\(code))."
         case let .unsafeToStart(reasons):
-            return "Cannot start brew: \(reasons.joined(separator: "; "))"
+            return reasons.joined(separator: " · ")
         case .invalidResponse:
-            return "Unexpected response from Fellow API."
+            return "Réponse invalide."
         }
     }
 }

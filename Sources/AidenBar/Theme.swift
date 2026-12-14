@@ -52,18 +52,17 @@ enum FellowTheme {
 }
 
 extension View {
-    /// Applies native macOS 26+ Liquid Glass when available, falling back to translucent material on macOS 14–15.
+    /// Outer floating panel Liquid Glass container (macOS 26+ native `.glassEffect`, `.ultraThinMaterial` fallback).
     @ViewBuilder
-    func liquidGlassCard(cornerRadius: CGFloat = 20, tintWhite: Double = 0.55) -> some View {
+    func liquidGlassPanel(cornerRadius: CGFloat = 24) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         if #available(macOS 26.0, *) {
             self
-                .background(Color.white.opacity(tintWhite * 0.45), in: shape)
-                .glassEffect(.regular, in: shape)
+                .glassEffect(.regular.tint(Color.white.opacity(0.16)), in: shape)
                 .overlay(
                     shape.strokeBorder(
                         LinearGradient(
-                            colors: [Color.white.opacity(0.85), Color.white.opacity(0.25)],
+                            colors: [Color.white.opacity(0.75), Color.white.opacity(0.22)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
@@ -72,12 +71,38 @@ extension View {
                 )
         } else {
             self
-                .background(.regularMaterial, in: shape)
-                .background(Color.white.opacity(tintWhite * 0.35), in: shape)
+                .background(.ultraThinMaterial, in: shape)
+                .background(Color.white.opacity(0.20), in: shape)
                 .overlay(
-                    shape.strokeBorder(Color.white.opacity(0.70), lineWidth: 1)
+                    shape.strokeBorder(Color.white.opacity(0.60), lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.05), radius: 8, y: 3)
+        }
+    }
+
+    /// Inner card Liquid Glass using `.clear` on macOS 26+ so backdrop translucency shines through.
+    @ViewBuilder
+    func liquidGlassCard(cornerRadius: CGFloat = 20, tintWhite: Double = 0.14) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if #available(macOS 26.0, *) {
+            self
+                .glassEffect(.clear.tint(Color.white.opacity(tintWhite)), in: shape)
+                .overlay(
+                    shape.strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.72), Color.white.opacity(0.16)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.9
+                    )
+                )
+        } else {
+            self
+                .background(.ultraThinMaterial, in: shape)
+                .background(Color.white.opacity(tintWhite), in: shape)
+                .overlay(
+                    shape.strokeBorder(Color.white.opacity(0.55), lineWidth: 0.9)
+                )
         }
     }
 
@@ -86,27 +111,26 @@ extension View {
         let shape = Capsule(style: .continuous)
         if #available(macOS 26.0, *) {
             self
-                .background(Color.white.opacity(selectedRainbow ? 0.65 : 0.32), in: shape)
-                .glassEffect(.regular, in: shape)
+                .glassEffect(.clear.tint(Color.white.opacity(selectedRainbow ? 0.34 : 0.14)), in: shape)
                 .overlay(
                     Group {
                         if selectedRainbow {
                             shape.strokeBorder(FellowTheme.rainbowLinear, lineWidth: 1.8)
                         } else {
-                            shape.strokeBorder(Color.white.opacity(0.75), lineWidth: 1)
+                            shape.strokeBorder(Color.white.opacity(0.62), lineWidth: 0.9)
                         }
                     }
                 )
         } else {
             self
                 .background(.ultraThinMaterial, in: shape)
-                .background(Color.white.opacity(selectedRainbow ? 0.72 : 0.42), in: shape)
+                .background(Color.white.opacity(selectedRainbow ? 0.42 : 0.18), in: shape)
                 .overlay(
                     Group {
                         if selectedRainbow {
                             shape.strokeBorder(FellowTheme.rainbowLinear, lineWidth: 1.8)
                         } else {
-                            shape.strokeBorder(Color.white.opacity(0.75), lineWidth: 1)
+                            shape.strokeBorder(Color.white.opacity(0.58), lineWidth: 0.9)
                         }
                     }
                 )
@@ -161,9 +185,11 @@ struct RainbowGlassCTA: View {
                             .controlSize(.small)
                             .tint(.white)
                     }
-                    Text(title)
-                        .font(.system(size: 13.5, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
+                    if !title.isEmpty {
+                        Text(title)
+                            .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.white)
+                    }
                 }
             }
             .frame(height: 42)

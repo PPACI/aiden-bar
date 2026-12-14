@@ -20,7 +20,7 @@ public enum BrewPhase: String, Codable, Sendable, Equatable {
 
     public var displayName: String {
         switch self {
-        case .idle: return "Idle"
+        case .idle: return "Veille"
         case .bloom: return "Bloom"
         case .pulse1: return "Pulse 1"
         case .pulse2: return "Pulse 2"
@@ -32,10 +32,10 @@ public enum BrewPhase: String, Codable, Sendable, Equatable {
         case .pulse8: return "Pulse 8"
         case .pulse9: return "Pulse 9"
         case .pulse10: return "Pulse 10"
-        case .dripFinish: return "Drip finish"
-        case .paused: return "Paused"
-        case .brewing: return "Brewing"
-        case .unknown: return "Unknown"
+        case .dripFinish: return "Égouttage"
+        case .paused: return "Pause"
+        case .brewing: return "Infusion"
+        case .unknown: return "—"
         }
     }
 
@@ -229,6 +229,29 @@ public struct CoffeeProfile: Codable, Sendable, Equatable, Identifiable {
         self.isDefaultProfile = isDefaultProfile
     }
 
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try c.decodeIfPresent(String.self, forKey: .id)
+        self.profileType = try c.decodeIfPresent(Int.self, forKey: .profileType) ?? 0
+        self.title = try c.decodeIfPresent(String.self, forKey: .title) ?? "Untitled"
+        self.ratio = try c.decodeIfPresent(Double.self, forKey: .ratio) ?? 16.0
+        self.bloomEnabled = try c.decodeIfPresent(Bool.self, forKey: .bloomEnabled) ?? true
+        self.bloomRatio = try c.decodeIfPresent(Double.self, forKey: .bloomRatio) ?? 2.0
+        self.bloomDuration = try c.decodeIfPresent(Int.self, forKey: .bloomDuration) ?? 30
+        self.bloomTemperature = try c.decodeIfPresent(Double.self, forKey: .bloomTemperature) ?? 93.0
+        self.overallTemperature = try c.decodeIfPresent(Double.self, forKey: .overallTemperature)
+        self.ssPulsesEnabled = try c.decodeIfPresent(Bool.self, forKey: .ssPulsesEnabled) ?? false
+        self.ssPulsesNumber = try c.decodeIfPresent(Int.self, forKey: .ssPulsesNumber) ?? 1
+        self.ssPulsesInterval = try c.decodeIfPresent(Int.self, forKey: .ssPulsesInterval) ?? 25
+        self.ssPulseTemperatures = try c.decodeIfPresent([Double].self, forKey: .ssPulseTemperatures) ?? []
+        self.batchPulsesEnabled = try c.decodeIfPresent(Bool.self, forKey: .batchPulsesEnabled) ?? false
+        self.batchPulsesNumber = try c.decodeIfPresent(Int.self, forKey: .batchPulsesNumber) ?? 1
+        self.batchPulsesInterval = try c.decodeIfPresent(Int.self, forKey: .batchPulsesInterval) ?? 30
+        self.batchPulseTemperatures = try c.decodeIfPresent([Double].self, forKey: .batchPulseTemperatures) ?? []
+        self.folder = try c.decodeIfPresent(String.self, forKey: .folder)
+        self.isDefaultProfile = try c.decodeIfPresent(Bool.self, forKey: .isDefaultProfile)
+    }
+
     public var isEditable: Bool {
         isDefaultProfile != true && folder != "Fellow" && folder != "drops"
     }
@@ -353,11 +376,11 @@ public enum ValidationError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalidTitle:
-            return "Title must be 1–50 ASCII characters (A-Z, a-z, 0-9, !@#$%&*-+?/.,:)())."
-        case let .outOfRange(field, detail):
-            return "\(field): \(detail)"
-        case let .pulseCountMismatch(prefix, expected, actual):
-            return "\(prefix)PulseTemperatures count (\(actual)) must equal \(prefix)PulsesNumber (\(expected))."
+            return "Nom invalide (sans accents, 50 car. max)."
+        case .outOfRange:
+            return "Valeur hors limites."
+        case .pulseCountMismatch:
+            return "Nombre de températures incohérent."
         }
     }
 }
@@ -422,32 +445,32 @@ public enum StartSafetyChecker {
     public static func blockingReasons(for device: DeviceState) -> [String] {
         var reasons: [String] = []
         if !supportsRemoteStart(firmware: device.firmwareVersion) {
-            reasons.append("Firmware \(device.firmwareVersion ?? "unknown") < 1.5.16")
+            reasons.append("Firmware < 1.5.16")
         }
         if device.isConnected != true {
-            reasons.append("Brewer is offline")
+            reasons.append("Hors ligne")
         }
         if device.isActivelyBrewing {
-            reasons.append("Brew already active (\(device.brewPhase.displayName))")
+            reasons.append("Infusion en cours")
         }
         if !device.authoritativeLidClosed {
-            reasons.append("Lid is open")
+            reasons.append("Couvercle ouvert")
         }
         if device.authoritativeMissingWater {
-            reasons.append("Water tank is empty")
+            reasons.append("Sans eau")
         }
         if device.cleaning == true || device.rinsing == true {
-            reasons.append("Cleaning or rinsing in progress")
+            reasons.append("Nettoyage en cours")
         }
         switch device.basketKind {
         case .singleServe:
             break
         case .batch:
             if (device.state?.carafePresent ?? device.carafePresent) != true {
-                reasons.append("Carafe is missing for batch basket")
+                reasons.append("Sans carafe")
             }
         case .none:
-            reasons.append("No brew basket inserted")
+            reasons.append("Sans panier")
         }
         return reasons
     }

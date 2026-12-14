@@ -5,11 +5,8 @@ struct ProfilesTabView: View {
     @ObservedObject var app: AppState
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             HStack {
-                Text("\(app.profiles.count) profils")
-                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
-                    .foregroundStyle(FellowTheme.inkSecondary)
                 Spacer()
                 Button {
                     app.beginCreateProfile()
@@ -29,7 +26,7 @@ struct ProfilesTabView: View {
             }
 
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 9) {
+                VStack(spacing: 8) {
                     if app.isCreatingNewProfile, app.editingProfile != nil {
                         ProfileEditorCard(app: app, isReadOnly: false)
                     }
@@ -55,7 +52,7 @@ struct ProfilesTabView: View {
                 }
                 .padding(.vertical, 2)
             }
-            .frame(maxHeight: 375)
+            .frame(maxHeight: 370)
         }
     }
 }
@@ -71,36 +68,29 @@ private struct ProfileRowCard: View {
             profileBadgeDot
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(profile.title)
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(FellowTheme.ink)
-                        .lineLimit(1)
-                    if isSelectedForBrew {
-                        Text("Actif")
-                            .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                            .foregroundStyle(FellowTheme.basketGreen)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1.5)
-                            .background(FellowTheme.basketGreen.opacity(0.14), in: Capsule())
-                    }
-                }
+                Text(profile.title)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(FellowTheme.ink)
+                    .lineLimit(1)
+                    .help(profile.title)
+
                 Text(summaryLine)
                     .font(.system(size: 10.5, weight: .medium, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(FellowTheme.inkMuted)
                     .lineLimit(1)
+                    .help(summaryLine)
             }
 
             Spacer()
 
             Button(action: onSelectForBrew) {
-                Image(systemName: "play.circle.fill")
+                Image(systemName: isSelectedForBrew ? "checkmark.circle.fill" : "play.circle.fill")
                     .font(.system(size: 16))
-                    .foregroundStyle(FellowTheme.inkSecondary)
+                    .foregroundStyle(isSelectedForBrew ? FellowTheme.basketGreen : FellowTheme.inkSecondary)
             }
             .buttonStyle(.plain)
-            .help("Utiliser ce profil dans Infuser")
+            .help(isSelectedForBrew ? "Sélectionné" : "Sélectionner")
 
             Image(systemName: "chevron.right")
                 .font(.system(size: 10.5, weight: .semibold))
@@ -108,7 +98,7 @@ private struct ProfileRowCard: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .liquidGlassCard(cornerRadius: 16, tintWhite: 0.62)
+        .liquidGlassCard(cornerRadius: 16, tintWhite: 0.18)
         .contentShape(RoundedRectangle(cornerRadius: 16))
         .onTapGesture(perform: onTap)
     }
@@ -137,8 +127,11 @@ private struct ProfileRowCard: View {
         let ratio = profile.ratio.truncatingRemainder(dividingBy: 1) == 0
             ? "1:\(Int(profile.ratio))"
             : String(format: "1:%.1f", profile.ratio)
+        if profile.ssPulseTemperatures.isEmpty {
+            return "\(ratio) · \(formatTemp(profile.bloomTemperature))°"
+        }
         let temps = profile.ssPulseTemperatures.map { formatTemp($0) }.joined(separator: "→")
-        return "\(ratio) · Bloom \(formatTemp(profile.bloomTemperature))° · \(temps)°C"
+        return "\(ratio) · \(formatTemp(profile.bloomTemperature))° → \(temps)°"
     }
 
     private func formatTemp(_ t: Double) -> String {
@@ -146,18 +139,16 @@ private struct ProfileRowCard: View {
     }
 }
 
-/// Expanded Variation F editor with luminous rainbow thermal step-down curve.
 private struct ProfileEditorCard: View {
     @ObservedObject var app: AppState
     let isReadOnly: Bool
 
     private var draft: CoffeeProfile {
-        app.editingProfile ?? CoffeeProfile(title: "V60", ratio: 18.0)
+        app.editingProfile ?? CoffeeProfile(title: "", ratio: 18.0)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Header row
             HStack(spacing: 8) {
                 Circle()
                     .fill(FellowTheme.rainbowAngular)
@@ -167,8 +158,10 @@ private struct ProfileEditorCard: View {
                     Text(draft.title)
                         .font(.system(size: 13.5, weight: .bold, design: .rounded))
                         .foregroundStyle(FellowTheme.ink)
+                        .lineLimit(1)
+                        .help(draft.title)
                 } else {
-                    TextField("Nom du profil (ASCII)", text: binding(\.title))
+                    TextField("Nom du profil", text: binding(\.title))
                         .textFieldStyle(.plain)
                         .font(.system(size: 13.5, weight: .bold, design: .rounded))
                         .foregroundStyle(FellowTheme.ink)
@@ -187,9 +180,9 @@ private struct ProfileEditorCard: View {
                         .foregroundStyle(FellowTheme.inkMuted)
                 }
                 .buttonStyle(.plain)
+                .help("Fermer")
             }
 
-            // Ratio + Bloom rounded pills
             HStack(spacing: 7) {
                 pillStepper(
                     label: "Ratio",
@@ -209,14 +202,14 @@ private struct ProfileEditorCard: View {
 
             HStack(spacing: 7) {
                 pillStepper(
-                    label: "Bloom °C",
+                    label: "Temp.",
                     value: "\(formatTemp(draft.bloomTemperature))°",
                     disabled: isReadOnly,
                     onDec: { update { $0.bloomTemperature = max(50.0, $0.bloomTemperature - 0.5) } },
                     onInc: { update { $0.bloomTemperature = min(99.0, $0.bloomTemperature + 0.5) } }
                 )
                 pillStepper(
-                    label: "Interval",
+                    label: "Intervalle",
                     value: "\(draft.ssPulsesInterval)s",
                     disabled: isReadOnly,
                     onDec: { update { $0.ssPulsesInterval = max(5, $0.ssPulsesInterval - 5) } },
@@ -224,12 +217,14 @@ private struct ProfileEditorCard: View {
                 )
             }
 
-            // Luminous Rainbow Step-Down Temperature Curve (Grafana / Variation F showcase)
+            // Luminous Rainbow Step-Down Temperature Curve
             VStack(alignment: .leading, spacing: 5) {
                 Text(tempCurveCaption)
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(FellowTheme.ink)
+                    .lineLimit(1)
+                    .help(tempCurveCaption)
 
                 RainbowThermalCurveCanvas(
                     temperatures: [draft.bloomTemperature] + draft.ssPulseTemperatures,
@@ -238,68 +233,77 @@ private struct ProfileEditorCard: View {
                 .frame(height: 88)
             }
             .padding(10)
-            .background(Color.white.opacity(0.60), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Color.white.opacity(0.28), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.85), lineWidth: 1)
+                    .strokeBorder(Color.white.opacity(0.60), lineWidth: 0.9)
             )
 
-            // Per-pulse temperature pills (Single Serve)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text("Pulses Single Serve (\(draft.ssPulsesNumber))")
-                        .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                        .foregroundStyle(FellowTheme.inkSecondary)
-                    Spacer()
-                    if !isReadOnly {
-                        HStack(spacing: 6) {
-                            Button {
-                                update { p in
-                                    guard p.ssPulsesNumber > 1 else { return }
-                                    p.ssPulsesNumber -= 1
-                                    p.ssPulseTemperatures = Array(p.ssPulseTemperatures.prefix(p.ssPulsesNumber))
+            if !draft.ssPulseTemperatures.isEmpty || !isReadOnly {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("Pulses")
+                            .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                            .foregroundStyle(FellowTheme.inkSecondary)
+                        Spacer()
+                        if !isReadOnly {
+                            HStack(spacing: 6) {
+                                Button {
+                                    update { p in
+                                        guard p.ssPulsesNumber > 1 else { return }
+                                        p.ssPulsesNumber -= 1
+                                        p.ssPulseTemperatures = Array(p.ssPulseTemperatures.prefix(p.ssPulsesNumber))
+                                    }
+                                } label: {
+                                    Image(systemName: "minus.circle.fill")
+                                        .foregroundStyle(FellowTheme.inkSecondary)
                                 }
-                            } label: {
-                                Image(systemName: "minus.circle.fill")
-                                    .foregroundStyle(FellowTheme.inkSecondary)
-                            }
-                            .buttonStyle(.plain)
+                                .buttonStyle(.plain)
+                                .help("Retirer un pulse")
 
-                            Button {
-                                update { p in
-                                    guard p.ssPulsesNumber < 6 else { return }
-                                    p.ssPulsesNumber += 1
-                                    let last = p.ssPulseTemperatures.last ?? 90.0
-                                    p.ssPulseTemperatures.append(max(50.0, last - 1.0))
+                                Button {
+                                    update { p in
+                                        guard p.ssPulsesNumber < 6 else { return }
+                                        p.ssPulsesNumber += 1
+                                        let last = p.ssPulseTemperatures.last ?? 90.0
+                                        p.ssPulseTemperatures.append(max(50.0, last - 1.0))
+                                    }
+                                } label: {
+                                    Image(systemName: "plus.circle.fill")
+                                        .foregroundStyle(FellowTheme.ink)
                                 }
-                            } label: {
-                                Image(systemName: "plus.circle.fill")
-                                    .foregroundStyle(FellowTheme.ink)
+                                .buttonStyle(.plain)
+                                .help("Ajouter un pulse")
                             }
-                            .buttonStyle(.plain)
                         }
                     }
-                }
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 6)], spacing: 6) {
-                    ForEach(Array(draft.ssPulseTemperatures.enumerated()), id: \.offset) { idx, temp in
-                        pillStepper(
-                            label: "P\(idx + 1)",
-                            value: "\(formatTemp(temp))°",
-                            disabled: isReadOnly,
-                            onDec: {
-                                update { p in
-                                    guard idx < p.ssPulseTemperatures.count else { return }
-                                    p.ssPulseTemperatures[idx] = max(50.0, p.ssPulseTemperatures[idx] - 0.5)
+                    LazyVGrid(
+                        columns: [
+                            GridItem(.flexible(), spacing: 7),
+                            GridItem(.flexible(), spacing: 7),
+                        ],
+                        spacing: 7
+                    ) {
+                        ForEach(Array(draft.ssPulseTemperatures.enumerated()), id: \.offset) { idx, temp in
+                            pillStepper(
+                                label: "P\(idx + 1)",
+                                value: "\(formatTemp(temp))°",
+                                disabled: isReadOnly,
+                                onDec: {
+                                    update { p in
+                                        guard idx < p.ssPulseTemperatures.count else { return }
+                                        p.ssPulseTemperatures[idx] = max(50.0, p.ssPulseTemperatures[idx] - 0.5)
+                                    }
+                                },
+                                onInc: {
+                                    update { p in
+                                        guard idx < p.ssPulseTemperatures.count else { return }
+                                        p.ssPulseTemperatures[idx] = min(99.0, p.ssPulseTemperatures[idx] + 0.5)
+                                    }
                                 }
-                            },
-                            onInc: {
-                                update { p in
-                                    guard idx < p.ssPulseTemperatures.count else { return }
-                                    p.ssPulseTemperatures[idx] = min(99.0, p.ssPulseTemperatures[idx] + 0.5)
-                                }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }
@@ -308,23 +312,22 @@ private struct ProfileEditorCard: View {
                 Text(err)
                     .font(.system(size: 10.5, weight: .medium, design: .rounded))
                     .foregroundStyle(FellowTheme.heaterCoral)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(err)
             }
 
-            // Action buttons
             if isReadOnly {
-                HStack(spacing: 8) {
-                    Button {
-                        app.beginCreateProfile(basedOn: draft)
-                    } label: {
-                        Text("Dupliquer en Custom")
-                            .font(.system(size: 12.5, weight: .semibold, design: .rounded))
-                            .foregroundStyle(FellowTheme.ink)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 36)
-                            .liquidGlassPill(selectedRainbow: true)
-                    }
-                    .buttonStyle(.plain)
+                Button {
+                    app.beginCreateProfile(basedOn: draft)
+                } label: {
+                    Text("Dupliquer")
+                        .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                        .foregroundStyle(FellowTheme.ink)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
+                        .liquidGlassPill(selectedRainbow: true)
                 }
+                .buttonStyle(.plain)
             } else {
                 HStack(spacing: 8) {
                     if !app.isCreatingNewProfile, draft.id != nil {
@@ -338,11 +341,11 @@ private struct ProfileEditorCard: View {
                                 .liquidGlassPill(selectedRainbow: false)
                         }
                         .buttonStyle(.plain)
-                        .help("Supprimer ce profil")
+                        .help("Supprimer")
                     }
 
                     RainbowGlassCTA(
-                        title: app.isSavingProfile ? "Enregistrement..." : "Enregistrer",
+                        title: app.isSavingProfile ? "" : "Enregistrer",
                         isLoading: app.isSavingProfile,
                         isDisabled: false
                     ) {
@@ -351,8 +354,8 @@ private struct ProfileEditorCard: View {
                 }
             }
         }
-        .padding(13)
-        .liquidGlassCard(cornerRadius: 20, tintWhite: 0.72)
+        .padding(14)
+        .liquidGlassCard(cornerRadius: 20, tintWhite: 0.24)
         .overlay(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(FellowTheme.rainbowLinear.opacity(0.65), lineWidth: 1.4)
@@ -361,7 +364,7 @@ private struct ProfileEditorCard: View {
 
     private var tempCurveCaption: String {
         let all = [draft.bloomTemperature] + draft.ssPulseTemperatures
-        return all.map { "\(formatTemp($0))°" }.joined(separator: " → ") + "C"
+        return all.map { "\(formatTemp($0))°" }.joined(separator: " → ")
     }
 
     private func binding<T>(_ keyPath: WritableKeyPath<CoffeeProfile, T>) -> Binding<T> {
@@ -390,34 +393,37 @@ private struct ProfileEditorCard: View {
     ) -> some View {
         HStack(spacing: 4) {
             Text(label)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(.system(size: 10.5, weight: .medium, design: .rounded))
                 .foregroundStyle(FellowTheme.inkMuted)
-            Spacer(minLength: 2)
+                .lineLimit(1)
+            Spacer(minLength: 4)
             if !disabled {
                 Button(action: onDec) {
                     Text("−")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(FellowTheme.inkSecondary)
-                        .frame(width: 16, height: 16)
+                        .frame(width: 18, height: 18)
                 }
                 .buttonStyle(.plain)
             }
             Text(value)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(.system(size: 11.5, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(FellowTheme.ink)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
             if !disabled {
                 Button(action: onInc) {
                     Text("+")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(FellowTheme.inkSecondary)
-                        .frame(width: 16, height: 16)
+                        .frame(width: 18, height: 18)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
         .frame(maxWidth: .infinity)
         .liquidGlassPill(selectedRainbow: false)
     }
@@ -431,7 +437,6 @@ private struct ProfileEditorCard: View {
     }
 }
 
-/// Smooth luminous rainbow thermal step-down curve (Variation F).
 struct RainbowThermalCurveCanvas: View {
     let temperatures: [Double]
     let labels: [String]
@@ -449,7 +454,6 @@ struct RainbowThermalCurveCanvas: View {
             let maxVal = min(100.0, (temperatures.max() ?? 96.0) + 2.5)
             let span = max(4.0, maxVal - minVal)
 
-            // Subtle hairline grid
             for i in 0...3 {
                 let y = padTop + plotH * CGFloat(i) / 3.0
                 var grid = Path()
@@ -466,7 +470,6 @@ struct RainbowThermalCurveCanvas: View {
                 return CGPoint(x: x, y: y)
             }
 
-            // Smooth cubic curve path
             var curve = Path()
             curve.move(to: points[0])
             for i in 1..<points.count {
@@ -480,7 +483,6 @@ struct RainbowThermalCurveCanvas: View {
                 )
             }
 
-            // Luminous vertical rainbow gradient fill under the curve
             var area = curve
             area.addLine(to: CGPoint(x: points.last!.x, y: padTop + plotH))
             area.addLine(to: CGPoint(x: points.first!.x, y: padTop + plotH))
@@ -507,7 +509,6 @@ struct RainbowThermalCurveCanvas: View {
                 )
             }
 
-            // Glowing rainbow stroke (halo + crisp line)
             let rainbowStroke = GraphicsContext.Shading.linearGradient(
                 Gradient(colors: FellowTheme.linearRainbowColors),
                 startPoint: CGPoint(x: padX, y: 0),
@@ -519,7 +520,6 @@ struct RainbowThermalCurveCanvas: View {
             }
             ctx.stroke(curve, with: rainbowStroke, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
 
-            // Glowing circular node markers + labels
             for (idx, pt) in points.enumerated() {
                 let frac = points.count == 1 ? 0.5 : Double(idx) / Double(points.count - 1)
                 let col = sampleRainbow(at: frac)
