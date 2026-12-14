@@ -8,12 +8,15 @@ Native macOS menu bar app (SwiftUI, macOS 14+) to monitor and control a **Fellow
 - **Live Sensor Monitor**: polls every **2 seconds** strictly while the monitoring screen is open (in-memory rolling chart, no disk history, zero background traffic when closed).
 - **Local-only Security**: communicates directly from your Mac to Fellow's API with no intermediate server. Passwords are never persisted; session tokens are stored in the macOS Keychain.
 
-## Build & test
+## Build, test & package (no Xcode required)
+
+Only Apple Command Line Tools (`swift` 6+) are needed:
 
 ```bash
 swift build
 swift run AidenCoreSelfTest
-swift run AidenBar
+./scripts/bundle-app.sh
+open dist/AidenBar.app
 ```
 
 ## Documentation
